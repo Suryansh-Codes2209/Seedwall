@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { JsonLd } from "@/components/JsonLd";
 import { ServiceWorker } from "@/components/ServiceWorker";
-import { AUTHOR, REPO_URL, absoluteUrl } from "@/config/seo";
+import { AUTHOR, REPO_URL, absoluteUrl, AUTHOR_ID } from "@/config/seo";
 import { SITE } from "@/config/site";
 import { GENERATORS } from "@/generators";
 import { THEMES } from "@/generators/shared/themes";
@@ -56,7 +56,7 @@ const STRUCTURED_DATA = {
       name: SITE.name,
       description: DESCRIPTION,
       inLanguage: "en",
-      publisher: { "@id": `${SITE.url}/#author` },
+      publisher: { "@id": AUTHOR_ID },
     },
     {
       "@type": "WebApplication",
@@ -69,7 +69,7 @@ const STRUCTURED_DATA = {
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       image: absoluteUrl("/og/default.png"),
-      author: { "@id": `${SITE.url}/#author` },
+      author: { "@id": AUTHOR_ID },
       sameAs: [REPO_URL],
       featureList: GENERATORS.map((g) => g.name).join(", "),
     },
@@ -80,15 +80,15 @@ const STRUCTURED_DATA = {
       codeRepository: REPO_URL,
       programmingLanguage: "TypeScript",
       license: "https://opensource.org/licenses/MIT",
-      author: { "@id": `${SITE.url}/#author` },
+      author: { "@id": AUTHOR_ID },
       targetProduct: { "@id": `${SITE.url}/#app` },
     },
     {
       "@type": "Person",
-      "@id": `${SITE.url}/#author`,
+      "@id": AUTHOR_ID,
       name: AUTHOR.name,
       url: AUTHOR.url,
-      sameAs: [AUTHOR.url, AUTHOR.x, AUTHOR.linkedin, AUTHOR.github],
+      sameAs: [AUTHOR.github, AUTHOR.linkedin, AUTHOR.x, AUTHOR.devto, AUTHOR.reddit, AUTHOR.productHunt],
     },
   ],
 };
