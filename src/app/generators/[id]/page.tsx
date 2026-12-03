@@ -5,7 +5,7 @@ import { GeneratorGuideSection, faqPageSchema } from "@/components/GeneratorGuid
 import { JsonLd } from "@/components/JsonLd";
 import { GeneratorCard } from "@/components/GeneratorCard";
 import { LiveThumb } from "@/components/LiveThumb";
-import { absoluteUrl, pageMetadata } from "@/config/seo";
+import { absoluteUrl, pageMetadata, AUTHOR_ID } from "@/config/seo";
 import { SITE } from "@/config/site";
 import { getGuide } from "@/content/generators";
 import { GENERATORS, getGenerator } from "@/generators";
@@ -85,7 +85,7 @@ export default async function GeneratorPage({ params }: { params: Promise<{ id: 
         width: item.width,
         height: item.height,
         encodingFormat: "image/png",
-        creator: { "@id": `${SITE.url}/#author` },
+        creator: { "@id": AUTHOR_ID },
         isAccessibleForFree: true,
       })),
       ...(faq ? [faq] : []),

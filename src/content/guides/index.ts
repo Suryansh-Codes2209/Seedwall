@@ -1,5 +1,4 @@
-import { absoluteUrl } from "@/config/seo";
-import { SITE } from "@/config/site";
+import { absoluteUrl, AUTHOR_ID } from "@/config/seo";
 import { getSampleItems } from "@/lib/galleryData";
 
 /** A long-form article under /guides/<slug>. The article body lives in its page.tsx. */
@@ -83,8 +82,8 @@ export function guideJsonLd(g: GuideMeta): Record<string, unknown> {
         datePublished: g.published,
         dateModified: g.updated ?? g.published,
         image: guideFigures(g).length ? guideFigures(g).map((i) => absoluteUrl(i.downloadUrl)) : absoluteUrl("/og/default.png"),
-        author: { "@id": `${SITE.url}/#author` },
-        publisher: { "@id": `${SITE.url}/#author` },
+        author: { "@id": AUTHOR_ID },
+        publisher: { "@id": AUTHOR_ID },
       },
     ],
   };

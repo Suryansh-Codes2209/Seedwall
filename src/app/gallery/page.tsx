@@ -3,8 +3,7 @@ import { GalleryGrid } from "@/components/GalleryGrid";
 import { DrivePackButton } from "@/components/DrivePackButton";
 import { GENERATORS } from "@/generators";
 import { JsonLd } from "@/components/JsonLd";
-import { absoluteUrl, pageMetadata } from "@/config/seo";
-import { SITE } from "@/config/site";
+import { absoluteUrl, pageMetadata, AUTHOR_ID } from "@/config/seo";
 import { getGallery, getSampleItems } from "@/lib/galleryData";
 import { sampleLabel } from "@/lib/generatorPage";
 
@@ -31,12 +30,12 @@ export default async function GalleryPage() {
     "@type": "ImageGallery",
     name: "Seedwall wallpaper gallery",
     url: absoluteUrl("/gallery"),
-    author: { "@id": `${SITE.url}/#author` },
+    author: { "@id": AUTHOR_ID },
     numberOfItems: items.length,
     image: local.map(({ item: i, name }) => ({
       "@type": "ImageObject",
       name,
-      creator: { "@id": `${SITE.url}/#author` },
+      creator: { "@id": AUTHOR_ID },
       contentUrl: absoluteUrl(i.downloadUrl),
       thumbnailUrl: absoluteUrl(i.previewUrl),
       width: i.width,

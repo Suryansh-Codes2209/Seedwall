@@ -9,8 +9,17 @@ export const AUTHOR = {
   xHandle: "@suryanshbuilds",
   linkedin: "https://www.linkedin.com/in/suryansh-chaudhary-2209/",
   github: "https://github.com/Suryansh-Codes2209",
+  devto: "https://dev.to/dev_suryansh",
+  reddit: "https://www.reddit.com/user/Zestyclose-Drag-2153/",
+  productHunt: "https://www.producthunt.com/@suryansh_chaudhary",
   email: "suryansh.codes2001@gmail.com",
 } as const;
+
+/**
+ * The author's JSON-LD @id. It is the Person id suryansh.work and studio.suryansh.work use,
+ * so Google reads Seedwall's author as the same person rather than a separate entity.
+ */
+export const AUTHOR_ID = "https://suryansh.work/#person";
 
 export const REPO_URL = "https://github.com/Suryansh-Codes2209/Seedwall";
 
