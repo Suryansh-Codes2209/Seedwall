@@ -1,5 +1,5 @@
 /**
- * Seedwall mark: a cantaloupe seed resting on an electric-blue cutting-mat tile, grown
+ * Seedwall mark: a white seed resting on an electric-blue cutting-mat tile, grown
  * along the 45° guide from the mat's origin point. Same geometry and colours as
  * src/app/icon.svg (the favicon).
  */
@@ -11,7 +11,7 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
       <path d="M8.4 23.6L10.6 21.4" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
       <circle cx="5.8" cy="26.2" r="1.7" fill="#fff" />
       <g className="logo-seed">
-        <path d="M12 20C8.8 16.8 9.6 11.6 13.6 8.6C16.4 6.5 21.6 5.6 25.4 6.6C26.4 10.4 25.5 15.6 23.4 18.4C20.4 22.4 15.2 23.2 12 20Z" fill="#ffa46b" />
+        <path d="M12 20C8.8 16.8 9.6 11.6 13.6 8.6C16.4 6.5 21.6 5.6 25.4 6.6C26.4 10.4 25.5 15.6 23.4 18.4C20.4 22.4 15.2 23.2 12 20Z" fill="#ffffff" />
         <path d="M14.6 17.4C16.6 15.4 18.8 13.2 21.4 10.6" stroke="#0a0d1a" strokeWidth="1.5" strokeLinecap="round" />
       </g>
     </svg>
@@ -23,7 +23,7 @@ export function Logo({ size = 28 }: { size?: number }) {
     <span className="logo">
       <LogoMark size={size} />
       <span className="logo-word">
-        Seed<em>wall</em>
+        Seedwall
       </span>
     </span>
   );

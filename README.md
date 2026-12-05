@@ -178,6 +178,8 @@ npx tsx scripts/render.ts --gen geometric --preset bauhaus --device iphone --pub
 npm run samples       # regenerate 3 samples per generator
 npm run sync:drive    # refresh the Drive snapshot (fallback + real pixel sizes)
 npm run og            # regenerate social share images (public/og) and PWA icons (public/icons)
+npm run home:art      # re-render the home page painting (public/home) after changing the Sea Meadow presets
+npm run icons         # re-render favicon.ico and apple-icon.png from src/app/icon.svg
 ```
 
 Flags: `--gen --preset --all-presets --device --all-devices --size WxH --text "a|b|para" --no-text --seed --params JSON --theme <id> --format png|svg --out --publish --list`.

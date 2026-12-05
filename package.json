@@ -14,6 +14,8 @@
     "sync:drive": "tsx --env-file=.env scripts/sync-drive.ts",
     "fonts:metrics": "tsx scripts/font-metrics.ts",
     "og": "tsx scripts/og.ts",
+    "home:art": "tsx scripts/home-art.ts",
+    "icons": "tsx scripts/icons.ts",
     "live:posters": "tsx scripts/live-posters.ts"
   },
   "dependencies": {

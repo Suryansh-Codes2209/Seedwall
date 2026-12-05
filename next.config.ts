@@ -18,7 +18,7 @@ const config: NextConfig = {
   // Files in public/ keep their names between deploys (no content hash), so cache for a day, not forever.
   headers: async () => [
     { source: "/(.*)", headers: SECURITY_HEADERS },
-    { source: "/:dir(gallery|og|live|icons|fonts)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+    { source: "/:dir(gallery|og|live|icons|fonts|home)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },
   ],
 };

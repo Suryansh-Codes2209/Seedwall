@@ -69,7 +69,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="container footer-lockup">
         <p className="footer-big">
-          Every number from 1 to 999,999 is a <em>wallpaper</em>.
+          Every number from 1 to 999,999 is a wallpaper.
         </p>
         <div className="footer-cta">
           <Link className="btn btn-primary btn-lg" href="/studio">Open the studio</Link>
