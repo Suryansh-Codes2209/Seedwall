@@ -35,6 +35,7 @@ const SCENES = [
   { value: "bloom", label: "Blooms" },
   { value: "peaks", label: "Mountains" },
   { value: "drift", label: "Abstract drift" },
+  { value: "meadow", label: "Sea meadow" },
 ] as const;
 
 const params: ParamSchema<P> = {
@@ -91,11 +92,32 @@ const presets: Preset<P>[] = [
     title: "Midnight Panels",
     params: { ground: "#07090d", shadow: "#1d2533", mid: "#46536a", light: "#aeb9cb", accent: "#d8c39a", relief: 0.8, seed: 2, "text.color": "#e7ecf4" },
   },
+  {
+    id: "sea-meadow",
+    title: "Sea Meadow",
+    params: {
+      scene: "meadow", ground: "#16302a", shadow: "#4f8547", mid: "#25569a", light: "#e6eef7", accent: "#f3eefb",
+      knife: 1.5, relief: 0.05, broken: 0, lightFrom: "top-right", vignette: 0, grain: 0.05, seed: 1024,
+      "text.none": true, "text.color": "#16302a", "text.position": "upper",
+    },
+  },
+  {
+    id: "sea-meadow-dusk",
+    title: "Sea Meadow, Dusk",
+    params: {
+      scene: "meadow", ground: "#0a0d1a", shadow: "#1b3a3c", mid: "#22396a", light: "#bfc9df", accent: "#e4dcf3",
+      knife: 1.5, relief: 0.05, broken: 0, lightFrom: "top-right", vignette: 0, grain: 0.05, seed: 1024,
+      "text.none": true, "text.color": "#fbe7d2", "text.position": "upper",
+    },
+  },
 ];
 
 /** What a scene says about one point (coordinates in units): tone 0..1, accent weight 0..1, stroke angle. */
-interface Sample { v: number; a: number; ang: number }
-type Field = (X: number, Y: number) => Sample;
+/** `k`, when a scene sets it, scales the knife there and thins the body and detail passes (see `spot`). */
+/** `z` marks a point the scene paints with its own flat layer (see `paintFlat`), so the knife skips it. */
+interface Sample { v: number; a: number; ang: number; k?: number; z?: "sky" | "sea"; rim?: number }
+/** A scene with a flat sky and sea also says where its horizon and sea end, in units. */
+type Field = ((X: number, Y: number) => Sample) & { flat?: { horizon: number; shore: number; glowX: number } };
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (e0: number, e1: number, x: number): number => {
@@ -253,13 +275,157 @@ function driftScene({ noise, noise2 }: SceneCtx): Field {
   };
 }
 
+function meadowScene({ W, H, rng, noise, noise2 }: SceneCtx): Field {
+  const tall = H > W;
+  const hy = H * (tall ? 0.72 : 0.78); // sea horizon
+  const shore = H * (tall ? 0.83 : 0.925); // mean top of the meadow
+  const gx = W * (tall ? 0.68 : 0.72); // where the light pools on the horizon
+  const bx = W * range(rng, 0.1, 0.22); // one rounded bush, left
+  const br = tall ? 15 : 19;
+  const field: Field = (X, Y) => {
+    // A little stroke-to-stroke wander, from the scene rather than random tones, so no stray colour lands in the sky.
+    const wander = noise2(X * 0.45 + 13, Y * 0.9);
+    const roll = fbm(noise2, X * 0.02, 7.1, 3) * 5;
+    const hump = Math.max(0, 1 - ((X - bx) / br) ** 2);
+    const edge = shore + roll - hump * br * 0.6 * (1 + 0.3 * fbm(noise, X * 0.16, 2.2, 2));
+    if (Y >= edge) {
+      const d = clamp01((Y - edge) / Math.max(1, H - edge));
+      const blades = fbm(noise, X * 0.22, Y * 0.05, 3);
+      const rim = 1 - smooth(0, 3.5, Y - edge);
+      const f = fbm(noise2, X * 0.5 + 40, Y * 0.5, 2);
+      const bush = hump > 0 && Y < shore + roll;
+      const flower = d > 0.05 && d < 0.55 && !bush ? smooth(0.18, 0.28, f) : 0;
+      return {
+        v: Math.min(0.42, Math.max(0.04, 0.3 - 0.2 * d + 0.12 * blades + 0.1 * rim + (bush ? 0.06 * hump : 0) + 0.035 * wander)),
+        a: flower * 0.9,
+        ang: bush ? Math.atan2(Y - shore, X - bx) + Math.PI / 2 : -Math.PI / 2 + blades * 0.5,
+        k: flower > 0.3 ? 0.55 : undefined, // flowers are small dabs, not whole blades
+        rim: Y - edge,
+      };
+    }
+    if (Y >= hy) {
+      // Sea: dark at the horizon, long flat swells, a broken path of light under the glow.
+      const d = clamp01((Y - hy) / Math.max(1, shore - hy));
+      const ripple = fbm(noise, X * 0.045, Y * 0.4, 3);
+      const swell = Math.max(0, Math.sin(Y * 1.15 + ripple * 3.5)) ** 3;
+      const col = Math.exp(-(((X - gx) / (6 + d * 16)) ** 2));
+      const glint = col * (0.5 + 0.5 * Math.sin(Y * 2.1 + ripple * 5)) * (1 - d * 0.5);
+      return {
+        v: 0.695 - 0.075 * d + 0.025 * ripple + 0.02 * swell + 0.1 * glint,
+        a: glint * 0.12,
+        ang: ripple * 0.04,
+        z: "sea",
+      };
+    }
+    // Sky: deep and calm high up, paling to a soft haze that lies on the horizon. Long level cloud banks,
+    // close in tone to the sky around them, so the flat layer's strokes blend instead of reading as shards.
+    const t = clamp01(Y / hy);
+    const low = smooth(0.72, 0.98, t);
+    const glow = Math.exp(-((Math.hypot(X - gx, (Y - hy) * 1.6) / 50) ** 2));
+    const bank = Math.max(0, fbm(noise, X * 0.012, Y * 0.06, 3));
+    return {
+      v: Math.min(0.99, 0.67 + 0.3 * smooth(tall ? 0.79 : 0.83, 1.02, t) ** 1.8 + 0.05 * glow * low + 0.075 * bank * smooth(0.25, 0.85, t)),
+      a: clamp01(glow * 0.5 * smooth(0.8, 1, t)),
+      ang: 0,
+      z: "sky",
+    };
+  };
+  return Object.assign(field, { flat: { horizon: hy, shore, glowX: gx } });
+}
+
 const SCENE_FNS: Record<string, (c: SceneCtx) => Field> = {
   panels: panelsScene,
   horizon: horizonScene,
   bloom: bloomScene,
   peaks: peaksScene,
   drift: driftScene,
+  meadow: meadowScene,
 };
+
+/**
+ * The flat layer of a scene with a sky and sea (meadow). The sky is long, rounded, level strokes close
+ * in tone to their neighbours, blurred together so it reads as blended paint over the underpainting,
+ * with a soft glow lying on the horizon. The sea is a flatter band of long thin horizontal strokes with
+ * a few light glints. Each is clipped at the horizon, so the line between them stays crisp and straight.
+ */
+function paintFlat(
+  f: NonNullable<Field["flat"]>,
+  sample: (x: number, y: number) => Sample,
+  size: Size,
+  u: number,
+  rng: () => number,
+  ramp: (v: number) => string,
+  light: string,
+  accent: string,
+): { defs: string; svg: string } {
+  const W = size.w / u;
+  const hy = f.horizon;
+  const n = (v: number): string => String(Math.round(v * u * 10) / 10);
+  const tone = (X: number, Y: number, jit: number): string => {
+    const s = sample(X * u, Y * u);
+    const c = ramp(clamp01(s.v + (rng() - 0.5) * jit));
+    return s.a > 0 ? mix(c, accent, s.a * 0.6) : c;
+  };
+  const stroke = (x0: number, y0: number, len: number, w: number, tilt: number, sag: number, c: string, o: number): string =>
+    `<path d="M${n(x0)} ${n(y0 - tilt / 2)}Q${n(x0 + len / 2)} ${n(y0 + sag)} ${n(x0 + len)} ${n(y0 + tilt / 2)}" stroke="${esc(c)}" stroke-width="${n(w)}" stroke-opacity="${Math.round(o * 100) / 100}"/>`;
+
+  let sky = "";
+  for (let y = -3; y < hy + 3; y += 2.4) {
+    const t = clamp01(y / hy);
+    for (let x = -range(rng, 10, 30); x < W + 10; ) {
+      const len = range(rng, 24, 52) * (1 - 0.35 * t);
+      const w = range(rng, 4.5, 8) * (1 - 0.45 * smooth(0.75, 1, t));
+      const cy = y + (rng() - 0.5) * 1.6;
+      sky += stroke(x, cy, len, w, (rng() - 0.5) * 0.05 * len, (rng() - 0.5) * 1.4, tone(x + len / 2, Math.min(cy, hy - 0.4), 0.02), range(rng, 0.55, 0.9));
+      x += len * range(rng, 0.45, 0.8);
+    }
+  }
+  // The glow on the horizon, under the light.
+  const glow = `<ellipse cx="${n(f.glowX)}" cy="${n(hy)}" rx="${n(W * 0.42)}" ry="${n(7)}" fill="url(#im-glow)"/>`;
+
+  let sea = "";
+  for (let y = hy - 0.4; y < f.shore + 4; y += 0.85) {
+    for (let x = -range(rng, 5, 25); x < W + 5; ) {
+      const len = range(rng, 14, 42);
+      if (sample((x + len / 2) * u, Math.max(y, hy + 0.2) * u).z !== "sea") {
+        x += len * 0.6; // under the meadow
+        continue;
+      }
+      sea += stroke(x, y + (rng() - 0.5) * 0.4, len, range(rng, 1.1, 1.9), (rng() - 0.5) * 0.02 * len, (rng() - 0.5) * 0.3, tone(x + len / 2, Math.max(y, hy + 0.2), 0.03), range(rng, 0.8, 1));
+      x += len * range(rng, 0.5, 0.85);
+    }
+  }
+  let glints = "";
+  const gl = mix(light, accent, 0.3);
+  for (let i = 0; i < 34; i++) {
+    const y = range(rng, hy + 0.6, f.shore + 2);
+    const d = (y - hy) / Math.max(1, f.shore - hy);
+    const near = rng() < 0.75;
+    const x = near ? f.glowX + (rng() - 0.5) * (8 + 26 * d) * 2 : range(rng, 0, W);
+    const len = range(rng, 1.2, near ? 5 : 3) * (0.6 + 0.4 * d);
+    glints += stroke(x - len / 2, y, len, range(rng, 0.3, 0.55), 0, 0, gl, range(rng, 0.35, 0.75) * (near ? 1 : 0.5));
+  }
+
+  const blur = (id: string, sd: number): string =>
+    `<filter id="${id}" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="${n(sd)}"/></filter>`;
+  const defs =
+    blur("im-soft", 0.9) +
+    blur("im-softer", 2.2) +
+    blur("im-sea", 0.15) +
+    `<radialGradient id="im-glow"><stop offset="0" stop-color="${esc(gl)}" stop-opacity="0.75"/><stop offset="1" stop-color="${esc(gl)}" stop-opacity="0"/></radialGradient>` +
+    `<clipPath id="im-sky"><rect x="0" y="0" width="${size.w}" height="${n(hy)}"/></clipPath>` +
+    `<clipPath id="im-water"><rect x="0" y="${n(hy)}" width="${size.w}" height="${size.h}"/></clipPath>`;
+  const svg =
+    `<g fill="none" stroke-linecap="round" clip-path="url(#im-sky)"><g filter="url(#im-soft)">${sky}</g><g filter="url(#im-softer)">${glow}</g></g>` +
+    `<g fill="none" stroke-linecap="round" clip-path="url(#im-water)"><g filter="url(#im-sea)">${sea}${glints}</g></g>`;
+  return { defs, svg };
+}
+
+/**
+ * Scenes with large light areas get a flat underpainting (the scene's own tones down the middle of
+ * the canvas) instead of the bare Ground, so gaps between strokes don't show as dark specks.
+ */
+const UNDERPAINTED = new Set(["meadow"]);
 
 /** 0 outside every zone, 1 inside, smooth over `soft` px. */
 function zoneWeight(zones: Box[], x: number, y: number, soft: number): number {
@@ -295,7 +461,7 @@ export const impasto: Generator<P> = {
       const vx = x / size.w - 0.5, vy = y / size.h - 0.45;
       s.v *= 1 - p.vignette * Math.min(1, (vx * vx + vy * vy) * 2.6);
       const calm = text.zones.length ? zoneWeight(text.zones, x, y, 5 * u) : 0;
-      return { v: clamp01(s.v + (calmTone - s.v) * calm * 0.7), a: clamp01(s.a) * (1 - calm * 0.85), ang: s.ang, calm };
+      return { v: clamp01(s.v + (calmTone - s.v) * calm * 0.7), a: clamp01(s.a) * (1 - calm * 0.85), ang: s.ang, k: s.k, z: s.z, rim: s.rim, calm };
     };
 
     const ramp = (v: number): string =>
@@ -308,6 +474,7 @@ export const impasto: Generator<P> = {
       { len: 3.2 * k * u, wid: 1.3 * k * u, step: 2.2 * k * u, jitter: 0.3, relief: 1 },
     ];
 
+    const flat = field.flat ? paintFlat(field.flat, sample, size, u, rng, ramp, p.light, p.accent) : null;
     let prev = p.mid;
     const strokes = paintKnife({
       size,
@@ -320,7 +487,14 @@ export const impasto: Generator<P> = {
       q: knifePrecision(size),
       spot: (x, y, _pass, i) => {
         const s = sample(x, y);
+        if (s.z) return null; // the flat layer paints this
+        if (s.rim !== undefined && i === 0 && s.rim < 6) return null; // no broad block-in shards along the meadow's top
+        if (i === 0 && s.k !== undefined && s.k < 1) s.a = 0; // flowers only in the smaller knives
+        // Where a scene asks for a broad knife, the body pass thins out and the detail pass stops,
+        // leaving flat, soft block-in strokes (a calm sky).
+        if (s.k !== undefined && i === 1 && rng() < (s.k - 1) / 0.2) return null;
         if (i === 2) {
+          if (s.k !== undefined && s.k > 1.1) return null;
           // Detail strokes gather at edges of form, and never in the calm passage.
           const e = 1.2 * u;
           const gx = field((x + e) / u, y / u).v - field((x - e) / u, y / u).v;
@@ -333,13 +507,19 @@ export const impasto: Generator<P> = {
         if (s.a > 0) c = mix(c, p.accent, s.a * range(rng, 0.55, 1));
         c = mix(c, prev, rng() * 0.18 * p.broken); // the knife carries some of the last colour
         prev = c;
-        return { color: c, ang: s.ang, relief: 1 - s.calm * 0.6 };
+        return { color: c, ang: s.ang, relief: 1 - s.calm * 0.6, scale: s.k };
       },
     });
 
-    const defs = p.grain > 0 ? grainFilter("im-grain", p.grain, 0.9) : "";
+    let under = "";
+    if (UNDERPAINTED.has(p.scene)) {
+      const stops = Array.from({ length: 41 }, (_, i) => `<stop offset="${i / 40}" stop-color="${esc(ramp(clamp01(field(W / 2, (H * i) / 40).v)))}"/>`);
+      under = `<linearGradient id="im-under" x1="0" y1="0" x2="0" y2="1">${stops.join("")}</linearGradient>`;
+    }
+    const defs = (p.grain > 0 ? grainFilter("im-grain", p.grain, 0.9) : "") + under + (flat?.defs ?? "");
     const body =
-      rect(0, 0, size.w, size.h, `fill="${esc(p.ground)}"`) +
+      rect(0, 0, size.w, size.h, `fill="${under ? "url(#im-under)" : esc(p.ground)}"`) +
+      (flat?.svg ?? "") +
       strokes +
       (p.grain > 0 ? grainRect(size, "im-grain") : "") +
       text.svg;

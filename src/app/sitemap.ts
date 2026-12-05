@@ -11,7 +11,7 @@ import { posterPath } from "@/live/poster";
  * is accurate, so these are edited by hand when a page changes, never set to the build time.
  */
 const UPDATED = {
-  home: "2026-11-26",
+  home: "2026-12-05",
   studio: "2026-11-26",
   paint: "2026-11-22",
   gallery: "2026-11-26",

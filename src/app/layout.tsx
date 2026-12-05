@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
 import { AdSlot } from "@/components/AdSlot";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -13,8 +13,6 @@ import "./globals.css";
 
 const grotesk = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
-/** Only the italic: it sets the one highlighted word in display headings. */
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-instrument", display: "swap" });
 
 const TITLE = `${SITE.name}: free wallpaper generator for desktop & phone`;
 const DESCRIPTION = `Free wallpaper generator: ${GENERATORS.length} generative looks, ${THEMES.length} editor themes, your own quote or none. Download PNG or SVG for MacBook, iPhone, 4K or any size.`;
@@ -111,7 +109,7 @@ const themeScript = `try{var t=localStorage.getItem("ws.theme")==="light"?"light
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${grotesk.variable} ${mono.variable} ${serif.variable}`} data-theme="dark" suppressHydrationWarning>
+    <html lang="en" className={`${grotesk.variable} ${mono.variable}`} data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <JsonLd data={STRUCTURED_DATA} />
