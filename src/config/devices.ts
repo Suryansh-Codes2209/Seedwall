@@ -8,6 +8,7 @@ export interface Device {
 
 export const DEVICES = [
   { id: "macbook14", label: 'MacBook Pro 14"', w: 3024, h: 1964, kind: "desktop" },
+  { id: "macbook16", label: 'MacBook Pro 16"', w: 3456, h: 2234, kind: "desktop" },
   { id: "macbookAir13", label: 'MacBook Air 13"', w: 2560, h: 1664, kind: "desktop" },
   { id: "1080p", label: "1080p", w: 1920, h: 1080, kind: "desktop" },
   { id: "1440p", label: "1440p", w: 2560, h: 1440, kind: "desktop" },
