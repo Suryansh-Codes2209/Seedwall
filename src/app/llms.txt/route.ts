@@ -43,7 +43,7 @@ export function GET(): Response {
     `- ${SITE.url}/api/u/{username}?look=grid|skyline|dots|light|history|history-paper&theme={id}&d={device}: a GitHub wallpaper.`,
     `- ${absoluteUrl("/api/render")}?g={generator}&p={preset}&w=&h=[&x={base64url JSON params}][&t={theme}]: any generator at any size (same query as a /studio link); &format=svg, or &format=json for image and studio URLs.`,
     `- ${absoluteUrl("/api/generators")}: every generator with its params and presets, plus themes and devices, as JSON.`,
-    `- MCP server for Claude and other agents: https://github.com/Suryansh-Codes2209/seedwall-mcp`,
+    `- MCP server for Claude and other agents: https://github.com/pigment-render/seedwall-mcp`,
     "",
     "## Generators",
     ...GENERATORS.map((g) => `- [${g.name}](${absoluteUrl(`/generators/${g.id}`)}): ${g.description}`),

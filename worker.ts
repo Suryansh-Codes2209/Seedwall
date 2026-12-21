@@ -1,8 +1,9 @@
 // Cloudflare entry point. Wraps the OpenNext worker that `opennextjs-cloudflare build` writes.
 //
-// PNG rasterising (resvg) can't run on Workers. Until the Pigment renderer replaces it, PNG requests to the
-// image API go to PNG_ORIGIN when one is set, and otherwise get a 503 that points at the SVG (a 503 tells
-// crawlers the outage is temporary). SVG and JSON responses, and every page, are served here.
+// PNG rasterising (resvg) can't run on Workers. Until the Pigment renderer (github.com/pigment-render)
+// replaces it, PNG requests to the image API go to PNG_ORIGIN when one is set, and otherwise get a 503
+// saying PNGs are coming back with Pigment, with a link to the SVG (a 503 tells crawlers the outage is
+// temporary). SVG and JSON responses, and every page, are served here.
 // @ts-expect-error: generated at build time
 import { default as handler } from "./.open-next/worker.js";
 
@@ -21,7 +22,12 @@ export default {
     if ((request.method === "GET" || request.method === "HEAD") && isPngRequest(url) && !env.PNG_ORIGIN) {
       const svg = new URL(url);
       svg.searchParams.set("format", "svg");
-      return new Response(`PNG rendering is temporarily unavailable. The same image as SVG: ${svg}\n`, {
+      const notice = [
+        "PNG export is paused while Seedwall moves to Pigment, its new renderer. PNGs will be back soon.",
+        `Until then, here is the same image as SVG: ${svg}`,
+        "",
+      ].join("\n");
+      return new Response(notice, {
         status: 503,
         headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "86400", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*", Link: `<${svg}>; rel="alternate"; type="image/svg+xml"` },
       });

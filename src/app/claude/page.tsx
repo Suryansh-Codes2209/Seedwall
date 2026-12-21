@@ -5,7 +5,7 @@ import { pageMetadata } from "@/config/seo";
 import { getGenerator, resolveParams } from "@/generators";
 
 const MCP_URL = "https://mcp.seedwall.suryansh.work/mcp";
-const MCP_REPO = "https://github.com/Suryansh-Codes2209/seedwall-mcp";
+const MCP_REPO = "https://github.com/pigment-render/seedwall-mcp";
 
 /** What the plugin makes by default: a text-free background (LiveThumb wants fully resolved params). */
 const heroGen = getGenerator("topographic");
@@ -48,7 +48,7 @@ export default function ClaudePage() {
           the art into <code>public/</code>, and writes the CSS: it covers the section at any width, has a dark-mode variant,
           and keeps the headline readable on top.
         </p>
-        <pre>{`claude plugin marketplace add Suryansh-Codes2209/seedwall-mcp
+        <pre>{`claude plugin marketplace add pigment-render/seedwall-mcp
 claude plugin install seedwall@seedwall`}</pre>
         <p>Then ask something like:</p>
         <ul>
@@ -86,7 +86,7 @@ claude plugin install seedwall@seedwall`}</pre>
         <pre>{`curl -o hero.svg "https://seedwall.suryansh.work/api/render?g=aurora&w=1920&h=1080&format=svg"
 curl "https://seedwall.suryansh.work/api/generators"`}</pre>
         <p>
-          Source: <a href={MCP_REPO} target="_blank" rel="noreferrer">github.com/Suryansh-Codes2209/seedwall-mcp</a>
+          Source: <a href={MCP_REPO} target="_blank" rel="noreferrer">github.com/pigment-render/seedwall-mcp</a>
         </p>
       </div>
     </div>

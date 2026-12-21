@@ -31,7 +31,7 @@ export const IMAGE_LICENSE = {
   creditText: "Seedwall",
 } as const;
 
-export const REPO_URL = "https://github.com/Suryansh-Codes2209/Seedwall";
+export const REPO_URL = "https://github.com/pigment-render/Seedwall";
 
 export const absoluteUrl = (path: string): string => new URL(path, SITE.url).toString();
 

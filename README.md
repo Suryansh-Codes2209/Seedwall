@@ -9,7 +9,7 @@ Browse, customise and generate desktop and phone wallpapers at **https://seedwal
 - **/s/[seed]**: seed links. Every number from 1 to 999999 is one exact wallpaper, the same for everyone. **/today** redirects to today's seed.
 - **/u/[github-username]**: a wallpaper drawn from someone's real public GitHub contribution graph and recent commits.
 - **/mac**: the menu-bar app (`mac/`) that sets a new wallpaper every day.
-- **/claude**: the claude.ai connector and Claude Code plugin ([seedwall-mcp](https://github.com/Suryansh-Codes2209/seedwall-mcp)) for hero backgrounds, OG images and banners.
+- **/claude**: the claude.ai connector and Claude Code plugin ([seedwall-mcp](https://github.com/pigment-render/seedwall-mcp)) for hero backgrounds, OG images and banners.
 
 Every wallpaper is an **SVG string produced by a pure TypeScript function**. The same code runs in the browser (live preview, PNG export via canvas) and in Node (CLI, PNG via resvg). Output is deterministic from `(generator, params, size, seed)`.
 
@@ -63,7 +63,7 @@ The data goes into hidden params (`data`/`start` on **Contribution Grid**, `hist
 | `/api/render?g=<gen>&p=<preset>&w=&h=[&x=…][&t=<theme>]` | any generator at any size; same query as a `/studio` link (`x` = base64url JSON of params, `t` = theme); `&format=json` → `{ svg, png, studio, params }` |
 | `/api/generators` | the catalogue as JSON: generators with params and presets, themes, devices |
 
-The [Seedwall MCP server and Claude Code plugin](https://github.com/Suryansh-Codes2209/seedwall-mcp) are built on `/api/render` and `/api/generators`.
+The [Seedwall MCP server and Claude Code plugin](https://github.com/pigment-render/seedwall-mcp) are built on `/api/render` and `/api/generators`.
 
 Sizes are capped at 6144 px per side (larger requests are scaled down). Fonts are traced into the functions through `outputFileTracingIncludes` in `next.config.ts`.
 
