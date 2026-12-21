@@ -151,7 +151,7 @@ export function LiveGrid() {
               />
             </div>
             <div className="card-body">
-              <h3>{scene.name}</h3>
+              <h2>{scene.name}</h2>
               <p>{scene.description}</p>
               <div className="card-meta">
                 <span className="tag">{scene.loopSeconds}s loop</span>

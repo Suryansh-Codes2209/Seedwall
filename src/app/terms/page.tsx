@@ -40,7 +40,7 @@ export default function TermsPage() {
           make anything unlawful.
         </p>
 
-        <h2>Wallpapers you make and download</h2>
+        <h2 id="wallpapers">Wallpapers you make and download</h2>
         <p>
           Every generated wallpaper is drawn by the site&apos;s open-source code from the settings and seed you choose. You can
           download it as a PNG or SVG and use it on any of your devices. You may also use the images you make in your own

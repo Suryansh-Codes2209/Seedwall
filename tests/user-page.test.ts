@@ -38,11 +38,11 @@ describe("/u/[user]", () => {
     expect(meta.robots).toMatchObject({ index: false });
   });
 
-  it("leaves a real profile indexable as before", async () => {
+  it("keeps a real profile out of the index but lets crawlers follow its links", async () => {
     profile.mockResolvedValue({ login: "octocat", name: null, total: 1, start: "2025-11-23", levels: "0", longestStreak: 1, currentStreak: 0, commits: [], repos: [] });
     const { generateMetadata } = await import("@/app/u/[user]/page");
     const meta = await generateMetadata(props("octocat"));
-    expect(meta.robots).toBeUndefined();
+    expect(meta.robots).toEqual({ index: false, follow: true });
     expect(meta.title).toBe("@octocat's GitHub wallpaper");
   });
 });

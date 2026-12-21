@@ -21,6 +21,16 @@ export const AUTHOR = {
  */
 export const AUTHOR_ID = "https://suryansh.work/#person";
 
+/**
+ * Google Images licence fields for the wallpapers the site shows. The terms (/terms#wallpapers) let anyone use
+ * generated images, commercially too, with credit welcome but not required.
+ */
+export const IMAGE_LICENSE = {
+  license: `${SITE.url}/terms#wallpapers`,
+  acquireLicensePage: `${SITE.url}/terms#wallpapers`,
+  creditText: "Seedwall",
+} as const;
+
 export const REPO_URL = "https://github.com/Suryansh-Codes2209/Seedwall";
 
 export const absoluteUrl = (path: string): string => new URL(path, SITE.url).toString();

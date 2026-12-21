@@ -3,7 +3,7 @@ import { GalleryGrid } from "@/components/GalleryGrid";
 import { DrivePackButton } from "@/components/DrivePackButton";
 import { GENERATORS } from "@/generators";
 import { JsonLd } from "@/components/JsonLd";
-import { absoluteUrl, pageMetadata, AUTHOR_ID } from "@/config/seo";
+import { absoluteUrl, pageMetadata, AUTHOR_ID, IMAGE_LICENSE } from "@/config/seo";
 import { getGallery, getSampleItems } from "@/lib/galleryData";
 import { sampleLabel } from "@/lib/generatorPage";
 
@@ -42,6 +42,7 @@ export default async function GalleryPage() {
       height: i.height,
       encodingFormat: "image/png",
       isAccessibleForFree: true,
+      ...IMAGE_LICENSE,
     })),
   };
   return (

@@ -1,8 +1,13 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
-import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
+import kvIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/kv-incremental-cache";
+import { withRegionalCache } from "@opennextjs/cloudflare/overrides/incremental-cache/regional-cache";
+import memoryQueue from "@opennextjs/cloudflare/overrides/queue/memory-queue";
 
-// Pre-rendered pages are served straight from Workers static assets; there is no ISR, so no R2/KV cache.
+// / and /gallery revalidate hourly (today's wallpaper, the Drive pack), so pages need a writable cache.
+// KV holds it (Workers Free: 1,000 writes and 100,000 reads a day); the regional Cache API layer in front
+// keeps most page views from reading KV at all. The memory queue revalidates in the background.
 export default defineCloudflareConfig({
-  incrementalCache: staticAssetsIncrementalCache,
+  incrementalCache: withRegionalCache(kvIncrementalCache, { mode: "long-lived" }),
+  queue: memoryQueue,
   enableCacheInterception: true,
 });

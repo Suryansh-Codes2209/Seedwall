@@ -7,10 +7,13 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "seedwall" }],
+  // Next's page cache (see open-next.config.ts). Filled with the prerendered pages on each deploy.
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "62b785ed76e14f369359dc59ef852ed9" }],
   "routes": [{ "pattern": "seedwall.suryansh.work", "custom_domain": true }],
   "vars": {
-    // Where PNG renders go until the Pigment renderer lands. Empty = render here.
-    "PNG_ORIGIN": "https://seedwall.vercel.app"
+    // Where PNG renders go until the Pigment renderer lands. Empty = PNGs answer 503 with a link to the SVG.
+    // (It was https://seedwall.vercel.app until that deployment was removed on 2026-12-21.)
+    "PNG_ORIGIN": ""
   },
   "observability": { "enabled": true }
 }

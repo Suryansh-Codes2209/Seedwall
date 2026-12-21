@@ -16,6 +16,16 @@ const config: NextConfig = {
   outputFileTracingIncludes: { "/api/**": ["./public/fonts/**"] },
   // The service worker must always be re-checked, or a stale one could linger.
   // Files in public/ keep their names between deploys (no content hash), so cache for a day, not forever.
+  // The site is served from Cloudflare at seedwall.suryansh.work. The Vercel deployment only renders PNGs for it
+  // (worker.ts → /api/*), so send every other page on *.vercel.app to the real domain: one copy for search engines.
+  redirects: async () => [
+    {
+      source: "/:path((?!api/).*)",
+      has: [{ type: "host", value: "(?<host>.*)\\.vercel\\.app" }],
+      destination: "https://seedwall.suryansh.work/:path",
+      permanent: true,
+    },
+  ],
   headers: async () => [
     { source: "/(.*)", headers: SECURITY_HEADERS },
     { source: "/:dir(gallery|og|live|icons|fonts|home)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
