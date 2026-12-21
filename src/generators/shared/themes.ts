@@ -21,6 +21,7 @@ export const THEMES: readonly SyntaxTheme[] = [
   { id: "rose-pine", name: "Rosé Pine", bg: "#191724", fg: "#e0def4", accents: ["#ebbcba", "#c4a7e7", "#9ccfd8", "#f6c177", "#31748f", "#eb6f92"] },
   { id: "solarized", name: "Solarized Dark", bg: "#002b36", fg: "#eee8d5", accents: ["#268bd2", "#2aa198", "#b58900", "#cb4b16", "#d33682", "#859900"] },
   { id: "github-light", name: "GitHub Light", bg: "#ffffff", fg: "#1f2328", accents: ["#0969da", "#8250df", "#1a7f37", "#cf222e", "#bc4c00", "#0550ae"] },
+  { id: "monokai", name: "Monokai", bg: "#272822", fg: "#f8f8f2", accents: ["#f92672", "#a6e22e", "#66d9ef", "#fd971f", "#ae81ff", "#e6db74"] },
 ];
 
 export function getTheme(id: string): SyntaxTheme | undefined {

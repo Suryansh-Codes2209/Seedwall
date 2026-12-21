@@ -10,6 +10,7 @@ const BASE_PALETTES = {
   candy: ["#ffd6e0", "#ffef9f", "#c1fba4", "#7bf1a8", "#90f1ef"],
   ember: ["#1a0b0b", "#5c1a1b", "#b23a2b", "#f08a4b", "#f6d8ae"],
   electric: ["#05060f", "#1f4bff", "#7a5cff", "#00d4ff", "#e8ecff"],
+  lavender: ["#241b35", "#4a366b", "#7c63a6", "#b8a6d9", "#ede7f6"],
 } as const satisfies Record<string, readonly string[]>;
 
 /** Base palettes plus one per syntax theme (its accents), keyed by theme id. */
