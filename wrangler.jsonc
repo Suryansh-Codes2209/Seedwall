@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "seedwall",
+  // worker.ts wraps the OpenNext worker and forwards PNG renders (see the comment there).
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "seedwall" }],
+  "routes": [{ "pattern": "seedwall.suryansh.work", "custom_domain": true }],
+  "vars": {
+    // Where PNG renders go until the Pigment renderer lands. Empty = render here.
+    "PNG_ORIGIN": "https://seedwall.vercel.app"
+  },
+  "observability": { "enabled": true }
+}

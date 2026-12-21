@@ -1,6 +1,5 @@
 import { getDevice } from "@/config/devices";
 import { getGenerator, renderWallpaper, type Params } from "@/generators";
-import { svgToPngBuffer } from "./rasterize";
 
 /** Largest side and pixel count the image API will render (a 6K display fits). */
 export const MAX_SIDE = 6144;
@@ -26,8 +25,11 @@ export function sizeFromQuery(q: URLSearchParams, fallback: ImageSize = { w: 302
 export type ImageFormat = "png" | "svg";
 export const formatFromQuery = (q: URLSearchParams): ImageFormat => (q.get("format") === "svg" ? "svg" : "png");
 
-/** Renders a wallpaper as a PNG or SVG response. */
-export function wallpaperResponse(genId: string, params: Params, size: ImageSize, format: ImageFormat, cacheControl: string, filename: string, extraHeaders: Record<string, string> = {}): Response {
+/**
+ * Renders a wallpaper as a PNG or SVG response. resvg is a native addon, so it is loaded only for PNGs:
+ * on Cloudflare Workers it cannot load at all, and worker.ts sends PNG requests elsewhere.
+ */
+export async function wallpaperResponse(genId: string, params: Params, size: ImageSize, format: ImageFormat, cacheControl: string, filename: string, extraHeaders: Record<string, string> = {}): Promise<Response> {
   const gen = getGenerator(genId);
   if (!gen) return new Response("Unknown generator", { status: 500 });
   const svg = renderWallpaper(gen, params, size);
@@ -38,6 +40,7 @@ export function wallpaperResponse(genId: string, params: Params, size: ImageSize
     ...extraHeaders,
   };
   if (format === "svg") return new Response(svg, { headers: { ...headers, "Content-Type": "image/svg+xml; charset=utf-8" } });
+  const { svgToPngBuffer } = await import("./rasterize");
   return new Response(new Uint8Array(svgToPngBuffer(svg)), { headers: { ...headers, "Content-Type": "image/png" } });
 }
 

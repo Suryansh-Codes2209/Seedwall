@@ -5,3 +5,8 @@ out
 next-env.d.ts
 .env*.local
 .vercel
+
+# Cloudflare (OpenNext)
+.open-next
+.wrangler
+.dev.vars*
