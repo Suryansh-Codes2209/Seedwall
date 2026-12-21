@@ -35,7 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     image: `/api/u/${login}?w=1200&h=630`,
     imageAlt: `@${login}'s contribution graph as a wallpaper`,
   });
-  return problem ? { ...meta, robots: { index: false, follow: false } } : meta;
+  // Profile pages are per person and thin for search: shareable (full OG card) but not indexed.
+  return { ...meta, robots: problem ? { index: false, follow: false } : { index: false, follow: true } };
 }
 
 export default async function UserPage({ params, searchParams }: Props) {

@@ -53,7 +53,7 @@ export function WallpaperDialog({ item, onClose }: Props) {
 
   const studio = shown ? studioLinkFor(shown) : null;
   const gen = shown ? getGenerator(shown.generator) : undefined;
-  const fullPreview = shown?.source === "drive" ? shown.previewUrl.replace(/sz=w\d+/, "sz=w1800") : shown?.previewUrl;
+  const fullPreview = shown?.source === "drive" ? shown.previewUrl.replace(/=w\d+(-rw)?$/, "=w1800") : shown?.previewUrl;
 
   return (
     <dialog

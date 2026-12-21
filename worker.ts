@@ -1,8 +1,8 @@
 // Cloudflare entry point. Wraps the OpenNext worker that `opennextjs-cloudflare build` writes.
 //
-// PNG rasterising (resvg) does not fit the Workers Free CPU budget, so until the Pigment renderer
-// replaces it, PNG requests to the image API are forwarded to the Vercel deployment (PNG_ORIGIN).
-// SVG and JSON responses, and every page, are served here.
+// PNG rasterising (resvg) can't run on Workers. Until the Pigment renderer replaces it, PNG requests to the
+// image API go to PNG_ORIGIN when one is set, and otherwise get a 503 that points at the SVG (a 503 tells
+// crawlers the outage is temporary). SVG and JSON responses, and every page, are served here.
 // @ts-expect-error: generated at build time
 import { default as handler } from "./.open-next/worker.js";
 
@@ -18,6 +18,14 @@ export function isPngRequest(url: URL): boolean {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if ((request.method === "GET" || request.method === "HEAD") && isPngRequest(url) && !env.PNG_ORIGIN) {
+      const svg = new URL(url);
+      svg.searchParams.set("format", "svg");
+      return new Response(`PNG rendering is temporarily unavailable. The same image as SVG: ${svg}\n`, {
+        status: 503,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "86400", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*", Link: `<${svg}>; rel="alternate"; type="image/svg+xml"` },
+      });
+    }
     if (env.PNG_ORIGIN && (request.method === "GET" || request.method === "HEAD") && isPngRequest(url)) {
       const upstream = new URL(url.pathname + url.search, env.PNG_ORIGIN);
       const res = await fetch(upstream, { method: request.method, headers: { accept: request.headers.get("accept") ?? "*/*" } });

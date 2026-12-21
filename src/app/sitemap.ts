@@ -14,8 +14,8 @@ const UPDATED = {
   home: "2026-12-05",
   studio: "2026-11-26",
   paint: "2026-11-22",
-  gallery: "2026-11-26",
-  live: "2026-11-25",
+  gallery: "2026-12-21",
+  live: "2026-12-21",
   liveScenes: "2026-11-26",
   daily: "2026-11-22",
   mac: "2026-11-22",
@@ -24,8 +24,8 @@ const UPDATED = {
   about: "2026-11-24",
   contact: "2026-11-24",
   privacy: "2026-11-24",
-  terms: "2026-11-24",
-  generators: "2026-11-26",
+  terms: "2026-12-21",
+  generators: "2026-12-21",
 } as const;
 
 const page = (path: string, updated: string, images?: string[]): MetadataRoute.Sitemap[number] => ({

@@ -26,7 +26,12 @@ export async function listFolder(id: string, init?: RequestInit): Promise<DriveE
   return parseFolderHtml(await res.text());
 }
 
-export const driveThumb = (id: string, width = 800): string => `https://drive.google.com/thumbnail?id=${id}&sz=w${width}`;
+/**
+ * A Drive image resized by Google's image CDN. `-rw` asks for WebP: at preview widths that is lossy and about
+ * 20 times smaller than the PNG Drive's /thumbnail sends (47 KB against 900 KB for a desktop mat at 600 px).
+ * Above roughly 700 px Google switches to lossless WebP, which is barely smaller than the PNG, so previews stay under it.
+ */
+export const driveThumb = (id: string, width = 600): string => `https://lh3.googleusercontent.com/d/${id}=w${width}-rw`;
 export const driveDownload = (id: string): string => `https://drive.google.com/uc?export=download&id=${id}`;
 
 const COLOURS = ["black", "blue", "cream", "green", "orange", "silver"];
@@ -58,7 +63,7 @@ export function toGalleryItem(file: DriveEntry, folder: string, dims?: { width: 
     width,
     height,
     tags: [phone ? "phone" : "desktop", ...(colour ? [colour] : []), ...(style ? [style] : []), ...(presetId ? [] : ["shadow"]), textFree ? "text-free" : "with-text"],
-    previewUrl: driveThumb(file.id, phone ? 500 : 900),
+    previewUrl: driveThumb(file.id, phone ? 500 : 600),
     downloadUrl: driveDownload(file.id),
     hasTextFree: textFree,
     createdAt: "2026-11-06T00:00:00.000Z",

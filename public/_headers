@@ -1,0 +1,33 @@
+# Headers for files served straight from Workers static assets (public/ and the Next build output).
+# Pages and API routes get theirs from next.config.ts; these files never reach Next.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Hashed build output: the name changes when the content does.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Files in public/ keep their names between deploys, so a day, then revalidate in the background.
+/gallery/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/live/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/fonts/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/daily/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/home/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/favicon.ico
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# The service worker must always be re-checked, or a stale one could linger.
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Service-Worker-Allowed: /
