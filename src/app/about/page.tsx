@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/about",
 });
 
-const MCP_REPO = "https://github.com/Suryansh-Codes2209/seedwall-mcp";
+const MCP_REPO = "https://github.com/pigment-render/seedwall-mcp";
 
 export default function AboutPage() {
   const presets = GENERATORS.reduce((n, g) => n + g.presets.length, 0);
