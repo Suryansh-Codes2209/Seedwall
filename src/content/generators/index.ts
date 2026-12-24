@@ -1,3 +1,4 @@
+import medusa from "./medusa";
 import papercut from "./papercut";
 import type { GeneratorGuide } from "./types";
 import ascent from "./ascent";
@@ -71,6 +72,7 @@ const GUIDES: Record<string, GeneratorGuide> = {
   kintsugi,
   landscape,
   marble,
+  medusa,
   "mesh-gradient": meshGradient,
   "minimal-type": minimalType,
   nebula,

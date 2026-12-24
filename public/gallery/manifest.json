@@ -2368,5 +2368,65 @@
     "hasTextFree": true,
     "createdAt": "2026-12-24T15:17:46.286Z",
     "source": "samples"
+  },
+  {
+    "id": "medusa-midwater-1440p-notext",
+    "title": "Medusa · Midwater",
+    "generator": "medusa",
+    "presetId": "midwater",
+    "params": {},
+    "device": "1440p",
+    "width": 2560,
+    "height": 1440,
+    "tags": [
+      "medusa",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/medusa-midwater-1440p-notext-preview.webp",
+    "downloadUrl": "/gallery/medusa-midwater-1440p-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:17:54.802Z",
+    "source": "samples"
+  },
+  {
+    "id": "medusa-lantern-iphone-notext",
+    "title": "Medusa · Lantern",
+    "generator": "medusa",
+    "presetId": "lantern",
+    "params": {},
+    "device": "iphone",
+    "width": 1290,
+    "height": 2796,
+    "tags": [
+      "medusa",
+      "phone",
+      "sample"
+    ],
+    "previewUrl": "/gallery/medusa-lantern-iphone-notext-preview.webp",
+    "downloadUrl": "/gallery/medusa-lantern-iphone-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:17:55.230Z",
+    "source": "samples"
+  },
+  {
+    "id": "medusa-ghost-macbook14-notext",
+    "title": "Medusa · Ghost (OLED)",
+    "generator": "medusa",
+    "presetId": "ghost",
+    "params": {},
+    "device": "macbook14",
+    "width": 3024,
+    "height": 1964,
+    "tags": [
+      "medusa",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/medusa-ghost-macbook14-notext-preview.webp",
+    "downloadUrl": "/gallery/medusa-ghost-macbook14-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:17:55.757Z",
+    "source": "samples"
   }
 ]
