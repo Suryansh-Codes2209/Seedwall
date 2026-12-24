@@ -37,6 +37,7 @@ import { impasto } from "./impasto";
 import { nebula } from "./nebula";
 import { frutigerAero } from "./frutiger-aero";
 import { openWheel } from "./open-wheel";
+import { papercut } from "./papercut";
 
 /** Erase a generator's param type for storage in the registry. */
 const reg = <P extends Params>(g: Generator<P>): AnyGenerator => g as unknown as AnyGenerator;
@@ -81,6 +82,7 @@ export const GENERATORS: readonly AnyGenerator[] = [
   reg(nebula),
   reg(frutigerAero),
   reg(openWheel),
+  reg(papercut),
 ];
 
 export function getGenerator(id: string): AnyGenerator | undefined {
