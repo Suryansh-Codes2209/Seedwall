@@ -11,7 +11,7 @@ export const SITE = {
 } as const;
 
 /** Looks that get a "New" tag and the top spot on the home page. Newest first. */
-export const NEW_GENERATORS: readonly string[] = ["papercut", "open-wheel", "trinetra", "jyotirlinga", "sudarshan", "padmanabha", "dhruva", "kintsugi", "ascent", "clockwork"];
+export const NEW_GENERATORS: readonly string[] = ["medusa", "papercut", "open-wheel", "trinetra", "jyotirlinga", "sudarshan", "padmanabha", "dhruva", "kintsugi", "ascent", "clockwork"];
 
 /** Extracts the folder id from a Drive folder link, or "" if it isn't one. */
 export function driveFolderId(url: string): string {
