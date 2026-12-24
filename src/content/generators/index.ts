@@ -1,3 +1,4 @@
+import papercut from "./papercut";
 import type { GeneratorGuide } from "./types";
 import ascent from "./ascent";
 import attractor from "./attractor";
@@ -76,6 +77,7 @@ const GUIDES: Record<string, GeneratorGuide> = {
   "op-art": opArt,
   "open-wheel": openWheel,
   padmanabha,
+  papercut,
   "pixel-dither": pixelDither,
   quasicrystal,
   "seed-head": seedHead,
