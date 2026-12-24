@@ -25,6 +25,7 @@ import meshGradient from "./mesh-gradient";
 import minimalType from "./minimal-type";
 import nebula from "./nebula";
 import opArt from "./op-art";
+import openWheel from "./open-wheel";
 import padmanabha from "./padmanabha";
 import pixelDither from "./pixel-dither";
 import quasicrystal from "./quasicrystal";
@@ -73,6 +74,7 @@ const GUIDES: Record<string, GeneratorGuide> = {
   "minimal-type": minimalType,
   nebula,
   "op-art": opArt,
+  "open-wheel": openWheel,
   padmanabha,
   "pixel-dither": pixelDither,
   quasicrystal,
