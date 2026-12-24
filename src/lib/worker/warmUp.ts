@@ -19,5 +19,5 @@ const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="64" 
 export function warmUp(api: PigmentApi, fonts: ArrayBuffer[]): void {
   for (const f of fonts) registerFontWith(api, new Uint8Array(f));
   const plan = planSvg(api, SAMPLE, { quality: "turbo", maxStrips: 2 });
-  renderSvgCommandsStrip(api, plan.commands, { quality: "turbo", encode: "speed", rows: [32, 64] });
+  renderSvgCommandsStrip(api, plan.commands, { quality: "turbo", encode: "small", rows: [32, 64] });
 }

@@ -83,6 +83,7 @@ describe("PNG requests on Cloudflare", () => {
     const png = Buffer.from(await res.arrayBuffer());
     await settle();
     expect(png.length).toBe(Number(res.headers.get("Content-Length")));
+    expect(png.length).toBeLessThan(500_000);
     expect(deps.strip.mock.calls.length).toBeLessThanOrEqual(MAX_STRIPS);
 
     const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -143,6 +144,8 @@ describe("the 503 notice", () => {
     const x = Buffer.from(JSON.stringify({ title: "नमस्ते" })).toString("base64url");
     for (const [path, why] of [
       ["/api/render?g=truchet&w=6144&h=3456", "svg budget"],
+      // Cheap to draw, but too many pixels to compress.
+      ["/api/render?g=minimal-type&w=3024&h=1964", "over budget"],
       [`/api/render?g=blueprint&w=1200&h=630&x=${x}`, "unsupported"],
     ] as const) {
       await expectNotice(await get(path), path);

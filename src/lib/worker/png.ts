@@ -1,3 +1,4 @@
+import { splitRows } from "pigment-render";
 import type { PigmentApi } from "pigment-render/internal";
 import { planSvg, renderSvgCommandsStrip } from "pigment-render/svg";
 import { GENERATOR_HEADER } from "./header";
@@ -36,6 +37,14 @@ export const PNG_MARGINS: Readonly<Record<string, number>> = {
 
 /** A request may make 32 Worker invocations: itself, the plan, the SVG, these strips, and one to spare. */
 export const MAX_STRIPS = 28;
+
+/**
+ * Pigment's prediction leaves out compressing the PNG, which takes about 6 ms of Cloudflare CPU per megapixel (the
+ * middle is 5; measured 2026-12-24 over the listed looks). So a strip may be predicted at 6 ms (`HEADROOM` of the 10)
+ * instead of Pigment's usual 7, and holds no more pixels than the last one can compress.
+ */
+const HEADROOM = 0.6;
+const STRIP_PIXELS = 1e6 / 6;
 
 const QUALITY = "turbo";
 const PNG_ROUTES = /^\/api\/(render|daily|s\/[^/]+|u\/[^/]+)\/?$/;
@@ -147,15 +156,18 @@ export async function planPng(api: PigmentApi | undefined, request: Request, sit
     await svg.body?.cancel();
     return new Response(null, { status: 404 });
   }
-  const plan = planSvg(api, await svg.text(), { quality: QUALITY, maxStrips: MAX_STRIPS, margin: PNG_MARGINS[generator] });
+  const plan = planSvg(api, await svg.text(), { quality: QUALITY, maxStrips: MAX_STRIPS, headroom: HEADROOM, margin: PNG_MARGINS[generator] });
   if (plan.unsupported.length) throw new Error(`unsupported: ${plan.unsupported.join("; ")}`);
+  const strips = Math.max(plan.strips, Math.ceil((plan.width * plan.height) / STRIP_PIXELS));
+  const rows = splitRows(plan.height, strips);
+  if (strips > MAX_STRIPS || rows.length < strips) throw new Error(`over budget: ${strips} strips to compress ${plan.width}x${plan.height}`);
 
   const headers = new Headers(svg.headers);
   for (const h of ["content-length", "content-encoding", "etag", "vary"]) headers.delete(h);
   headers.set("Content-Type", "image/png");
   const disposition = headers.get("Content-Disposition");
   if (disposition) headers.set("Content-Disposition", disposition.replace(/\.svg"$/, '.png"'));
-  headers.set(ROWS_HEADER, JSON.stringify(plan.rows));
+  headers.set(ROWS_HEADER, JSON.stringify(rows));
   return new Response(plan.commands as Uint8Array<ArrayBuffer>, { headers });
 }
 
@@ -174,7 +186,7 @@ export async function renderStrip(api: PigmentApi | undefined, request: Request)
   if (!api) return new Response("Pigment did not load", { status: 500 });
   const q = new URL(request.url).searchParams;
   const rows: [number, number] = [Number(q.get("y0")), Number(q.get("y1"))];
-  const strip = renderSvgCommandsStrip(api, new Uint8Array(await request.arrayBuffer()), { quality: QUALITY, encode: "speed", rows });
+  const strip = renderSvgCommandsStrip(api, new Uint8Array(await request.arrayBuffer()), { quality: QUALITY, encode: "small", rows });
   const header = strip.subarray(0, STRIP_HEADER_BYTES);
   // Checked here, where the whole strip is at hand: per chunk in the parent it would cost tens of ms.
   if (strip.length < STRIP_HEADER_BYTES || blocksLength(header) !== strip.length - STRIP_HEADER_BYTES) return new Response("The strip's length differs from its header", { status: 500 });
