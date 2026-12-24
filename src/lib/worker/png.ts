@@ -46,6 +46,12 @@ export const MAX_STRIPS = 28;
 const HEADROOM = 0.6;
 const STRIP_PIXELS = 1e6 / 6;
 
+/**
+ * The size of a PNG whose link gives none (no `d`, `w` or `h`): half the API's 3024x1964, which no listed look fits.
+ * 12 of the 13 fit here by default. SVGs keep the full size.
+ */
+const DEFAULT_SIZE = { w: 1512, h: 982 };
+
 const QUALITY = "turbo";
 const PNG_ROUTES = /^\/api\/(render|daily|s\/[^/]+|u\/[^/]+)\/?$/;
 
@@ -57,6 +63,16 @@ export function isPngRequest(url: URL): boolean {
 const svgUrl = (url: URL): URL => {
   const svg = new URL(url);
   svg.searchParams.set("format", "svg");
+  return svg;
+};
+
+/** The SVG to draw the PNG at `url` from. */
+const sourceUrl = (url: URL): URL => {
+  const svg = svgUrl(url);
+  if (!["d", "w", "h"].some((k) => svg.searchParams.has(k))) {
+    svg.searchParams.set("w", String(DEFAULT_SIZE.w));
+    svg.searchParams.set("h", String(DEFAULT_SIZE.h));
+  }
   return svg;
 };
 
@@ -117,7 +133,7 @@ async function servePng(url: URL, head: boolean, { api, plan, strip, cache, wait
   const cached = await cache.match(url.href).catch(() => undefined);
   if (cached) return head ? new Response(null, cached) : cached;
 
-  const planned = await plan(new Request(svgUrl(url)));
+  const planned = await plan(new Request(sourceUrl(url)));
   const rows = planned.headers.get(ROWS_HEADER);
   if (!planned.ok || !rows) {
     await planned.body?.cancel();

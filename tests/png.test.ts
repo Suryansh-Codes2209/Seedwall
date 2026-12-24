@@ -132,6 +132,19 @@ describe("PNG requests on Cloudflare", () => {
 });
 
 describe("the 503 notice", () => {
+  it("draws at 1512x982 when the link gives no size, and at the size it gives otherwise", async () => {
+    const { get, settle } = setup();
+    for (const [path, w, h] of [["/api/render?g=ascent", 1512, 982], ["/api/render?g=ascent&w=800&h=600", 800, 600], ["/api/render?g=minimal-type&d=iphone-none&w=640&h=480", 640, 480]] as const) {
+      const res = await get(path);
+      expect(res?.status, path).toBe(200);
+      const meta = await sharp(Buffer.from(await res!.arrayBuffer())).metadata();
+      expect([meta.width, meta.height], path).toEqual([w, h]);
+    }
+    await settle();
+    // The notice still links to the full-size SVG.
+    await expectNotice(await get("/api/render?g=nebula"), "/api/render?g=nebula");
+  });
+
   it("answers looks that are not listed, without making the SVG", async () => {
     const { deps, site: madeSvg, get } = setup();
     for (const path of ["/api/render?g=nebula&w=1200&h=630", "/api/render?g=nope", "/api/render?g=toString"]) await expectNotice(await get(path), path);
