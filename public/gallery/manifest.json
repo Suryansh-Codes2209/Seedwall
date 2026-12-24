@@ -2428,5 +2428,65 @@
     "hasTextFree": true,
     "createdAt": "2026-12-24T15:17:55.757Z",
     "source": "samples"
+  },
+  {
+    "id": "night-train-last-service-1440p-notext",
+    "title": "Night Train · Last service",
+    "generator": "night-train",
+    "presetId": "last-service",
+    "params": {},
+    "device": "1440p",
+    "width": 2560,
+    "height": 1440,
+    "tags": [
+      "night-train",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/night-train-last-service-1440p-notext-preview.webp",
+    "downloadUrl": "/gallery/night-train-last-service-1440p-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:18:03.956Z",
+    "source": "samples"
+  },
+  {
+    "id": "night-train-harvest-moon-iphone-notext",
+    "title": "Night Train · Harvest moon",
+    "generator": "night-train",
+    "presetId": "harvest-moon",
+    "params": {},
+    "device": "iphone",
+    "width": 1290,
+    "height": 2796,
+    "tags": [
+      "night-train",
+      "phone",
+      "sample"
+    ],
+    "previewUrl": "/gallery/night-train-harvest-moon-iphone-notext-preview.webp",
+    "downloadUrl": "/gallery/night-train-harvest-moon-iphone-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:18:04.215Z",
+    "source": "samples"
+  },
+  {
+    "id": "night-train-first-light-macbook14-notext",
+    "title": "Night Train · First light (light)",
+    "generator": "night-train",
+    "presetId": "first-light",
+    "params": {},
+    "device": "macbook14",
+    "width": 3024,
+    "height": 1964,
+    "tags": [
+      "night-train",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/night-train-first-light-macbook14-notext-preview.webp",
+    "downloadUrl": "/gallery/night-train-first-light-macbook14-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:18:04.546Z",
+    "source": "samples"
   }
 ]
