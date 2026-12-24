@@ -5,9 +5,9 @@ import { GENERATOR_HEADER } from "./header";
 /**
  * PNGs on Cloudflare Workers, rendered by Pigment (github.com/pigment-render/pigment).
  *
- * Workers Free allows 10 ms of CPU per invocation, so one picture is spread over many: the image API makes the
- * SVG in one, `servePng` reads it and plans horizontal strips, each strip renders in its own, and the strips are
- * streamed back as one PNG. Whatever Pigment cannot serve gets the 503 notice with a link to the SVG.
+ * Workers Free allows 10 ms of CPU per invocation, so one picture is spread over many: the image API makes the SVG in
+ * one, `planPng` reads it and plans horizontal strips in another, `renderStrip` draws each strip in its own, and
+ * `routePng` streams them back as one PNG. Whatever Pigment cannot serve gets the 503 notice with a link to the SVG.
  *
  * worker.ts wires this to the runtime; nothing here imports from it, so the tests run in Node.
  */
@@ -34,7 +34,7 @@ export const PNG_MARGINS: Readonly<Record<string, number>> = {
   truchet: 2.134,
 };
 
-/** A request may make 32 Worker invocations: the SVG, these strips, and some to spare. */
+/** A request may make 32 Worker invocations: itself, the plan, the SVG, these strips, and one to spare. */
 export const MAX_STRIPS = 28;
 
 const QUALITY = "turbo";
@@ -69,8 +69,8 @@ export function pausedNotice(url: URL): Response {
 export interface PngDeps {
   /** Pigment's svg build with the fonts registered, or undefined when it failed to load. */
   api: PigmentApi | undefined;
-  /** The site itself, in its own invocation (the SVG of the same picture). */
-  site(request: Request): Promise<Response>;
+  /** `planPng`, in its own invocation. */
+  plan(request: Request): Promise<Response>;
   /** `renderStrip`, in its own invocation. */
   strip(request: Request): Promise<Response>;
   cache: { match(key: string): Promise<Response | undefined>; put(key: string, response: Response): Promise<void> };
@@ -100,7 +100,7 @@ export async function routePng(request: Request, env: { PNG_ORIGIN?: string }, d
 }
 
 /** The PNG, or undefined when the look is not on the list. Throws when Pigment cannot make it. */
-async function servePng(url: URL, head: boolean, { api, site, strip, cache, waitUntil, fixedLength }: PngDeps): Promise<Response | undefined> {
+async function servePng(url: URL, head: boolean, { api, plan, strip, cache, waitUntil, fixedLength }: PngDeps): Promise<Response | undefined> {
   if (!api) return undefined;
   // /api/render names its look, so skip the SVG when it is not listed. The other routes only know once it is made.
   if (/^\/api\/render\/?$/.test(url.pathname) && !Object.hasOwn(PNG_MARGINS, url.searchParams.get("g") ?? "")) return undefined;
@@ -108,11 +108,44 @@ async function servePng(url: URL, head: boolean, { api, site, strip, cache, wait
   const cached = await cache.match(url.href).catch(() => undefined);
   if (cached) return head ? new Response(null, cached) : cached;
 
-  const svg = await site(new Request(svgUrl(url)));
+  const planned = await plan(new Request(svgUrl(url)));
+  const rows = planned.headers.get(ROWS_HEADER);
+  if (!planned.ok || !rows) {
+    await planned.body?.cancel();
+    return undefined;
+  }
+  const headers = new Headers(planned.headers);
+  headers.delete(ROWS_HEADER);
+  if (head) {
+    await planned.body?.cancel();
+    return new Response(null, { headers });
+  }
+
+  const { length, body, done } = await fanOut(api, url, { rows: JSON.parse(rows), commands: await planned.arrayBuffer() }, strip, fixedLength);
+  waitUntil(done);
+  headers.set("Content-Length", String(length));
+  const png = new Response(body, { headers });
+  // A cut-off body fails the put, so a broken PNG is never stored.
+  waitUntil(cache.put(url.href, png.clone()).catch(() => {}));
+  return png;
+}
+
+// ---------- the plan ----------
+
+/** The strips' rows ([[y0, y1], ...]), beside the drawing commands in the body. The other headers are the PNG's. */
+const ROWS_HEADER = "x-pigment-rows";
+
+/**
+ * The invocation that gets the SVG of `request` from the site, reads it into drawing commands and plans the strips.
+ * Answers 404 when the look is not on the list. Throws when Pigment cannot make the PNG.
+ */
+export async function planPng(api: PigmentApi | undefined, request: Request, site: (request: Request) => Promise<Response>): Promise<Response> {
+  if (!api) return new Response("Pigment did not load", { status: 500 });
+  const svg = await site(request);
   const generator = svg.headers.get(GENERATOR_HEADER) ?? "";
   if (!svg.ok || !Object.hasOwn(PNG_MARGINS, generator)) {
     await svg.body?.cancel();
-    return undefined;
+    return new Response(null, { status: 404 });
   }
   const plan = planSvg(api, await svg.text(), { quality: QUALITY, maxStrips: MAX_STRIPS, margin: PNG_MARGINS[generator] });
   if (plan.unsupported.length) throw new Error(`unsupported: ${plan.unsupported.join("; ")}`);
@@ -122,15 +155,8 @@ async function servePng(url: URL, head: boolean, { api, site, strip, cache, wait
   headers.set("Content-Type", "image/png");
   const disposition = headers.get("Content-Disposition");
   if (disposition) headers.set("Content-Disposition", disposition.replace(/\.svg"$/, '.png"'));
-  if (head) return new Response(null, { headers });
-
-  const { length, body, done } = await fanOut(api, url, plan, strip, fixedLength);
-  waitUntil(done);
-  headers.set("Content-Length", String(length));
-  const png = new Response(body, { headers });
-  // A cut-off body fails the put, so a broken PNG is never stored.
-  waitUntil(cache.put(url.href, png.clone()).catch(() => {}));
-  return png;
+  headers.set(ROWS_HEADER, JSON.stringify(plan.rows));
+  return new Response(plan.commands as Uint8Array<ArrayBuffer>, { headers });
 }
 
 // ---------- strips ----------
@@ -156,7 +182,7 @@ export async function renderStrip(api: PigmentApi | undefined, request: Request)
 }
 
 /** Renders every strip in its own invocation and joins them. Throws, before any byte is sent, if one fails. */
-async function fanOut(api: PigmentApi, url: URL, plan: { rows: [number, number][]; commands: Uint8Array }, strip: PngDeps["strip"], fixedLength: PngDeps["fixedLength"]) {
+async function fanOut(api: PigmentApi, url: URL, plan: { rows: [number, number][]; commands: ArrayBuffer }, strip: PngDeps["strip"], fixedLength: PngDeps["fixedLength"]) {
   // The binding ignores the URL. The picture's own is kept so that the logs show whose strip it is.
   const stripUrl = (y0: number, y1: number) => {
     const u = new URL(url);
@@ -165,7 +191,7 @@ async function fanOut(api: PigmentApi, url: URL, plan: { rows: [number, number][
     return u;
   };
   const settled = await Promise.allSettled(
-    plan.rows.map(([y0, y1]) => strip(new Request(stripUrl(y0, y1), { method: "POST", body: plan.commands as Uint8Array<ArrayBuffer> }))),
+    plan.rows.map(([y0, y1]) => strip(new Request(stripUrl(y0, y1), { method: "POST", body: plan.commands }))),
   );
   const strips = settled.map((s) => {
     if (s.status === "rejected") return { error: String(s.reason) };

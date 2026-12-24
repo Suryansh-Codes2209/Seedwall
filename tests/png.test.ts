@@ -8,7 +8,7 @@ import { GET as daily } from "@/app/api/daily/route";
 import { GET as render } from "@/app/api/render/route";
 import { GET as seed } from "@/app/api/s/[seed]/route";
 import { GENERATORS } from "@/generators";
-import { MAX_STRIPS, PNG_MARGINS, isPngRequest, renderStrip, routePng, type PngDeps } from "@/lib/worker/png";
+import { MAX_STRIPS, PNG_MARGINS, isPngRequest, planPng, renderStrip, routePng, type PngDeps } from "@/lib/worker/png";
 import { warmUp } from "@/lib/worker/warmUp";
 
 const ORIGIN = "https://seedwall.test";
@@ -30,12 +30,13 @@ async function site(req: Request): Promise<Response> {
   return seed(req, { params: Promise.resolve({ seed: pathname.split("/").pop()! }) });
 }
 
-function setup(over: Partial<PngDeps> = {}) {
+function setup(over: Partial<PngDeps> & { site?: typeof site } = {}) {
   const stored = new Map<string, Response>();
   const pending: Promise<unknown>[] = [];
+  const siteFn = vi.fn(over.site ?? site);
   const deps = {
     api: "api" in over ? over.api : api,
-    site: vi.fn(over.site ?? site),
+    plan: vi.fn((r: Request) => planPng(api, r, siteFn)),
     strip: vi.fn(over.strip ?? ((r: Request) => renderStrip(api, r))),
     cache: {
       match: vi.fn(async (k: string) => stored.get(k)?.clone()),
@@ -45,7 +46,7 @@ function setup(over: Partial<PngDeps> = {}) {
     fixedLength: () => new TransformStream<Uint8Array, Uint8Array>(),
   };
   const get = (path: string, init?: RequestInit, env: { PNG_ORIGIN?: string } = {}) => routePng(new Request(ORIGIN + path, init), env, deps);
-  return { deps, get, stored, settle: () => Promise.all(pending) };
+  return { deps, site: siteFn, get, stored, settle: () => Promise.all(pending) };
 }
 
 async function expectNotice(res: Response | undefined, path: string) {
@@ -73,7 +74,7 @@ describe("PNG requests on Cloudflare", () => {
   });
 
   it.each(Object.keys(PNG_MARGINS))("serves %s as a PNG that matches resvg", async (id) => {
-    const { deps, get, settle } = setup();
+    const { deps, site: madeSvg, get, settle } = setup();
     const path = `/api/render?g=${id}&w=1200&h=630`;
     const res = (await get(path))!;
     expect(res.status).toBe(200);
@@ -95,7 +96,7 @@ describe("PNG requests on Cloudflare", () => {
   });
 
   it("answers a repeat from the cache, and HEAD without rendering", async () => {
-    const { deps, get, settle } = setup();
+    const { deps, site: madeSvg, get, settle } = setup();
     const path = "/api/render?g=minimal-type&w=640&h=360";
     const head = (await get(path, { method: "HEAD" }))!;
     expect(head.status).toBe(200);
@@ -104,17 +105,17 @@ describe("PNG requests on Cloudflare", () => {
 
     const first = Buffer.from(await (await get(path))!.arrayBuffer());
     await settle();
-    deps.site.mockClear();
+    madeSvg.mockClear();
     deps.strip.mockClear();
     const again = (await get(path))!;
     expect(Buffer.from(await again.arrayBuffer()).equals(first)).toBe(true);
     expect(again.headers.get("Cache-Control")).toContain("s-maxage=604800");
-    expect(deps.site).not.toHaveBeenCalled();
+    expect(madeSvg).not.toHaveBeenCalled();
     expect(deps.strip).not.toHaveBeenCalled();
   });
 
   it("works out a seed's look from the SVG", async () => {
-    const { deps, get, settle } = setup();
+    const { deps, site: madeSvg, get, settle } = setup();
     const served = new Set<number>();
     for (let n = 1; n <= 12; n++) {
       const { gen } = (await (await site(new Request(`${ORIGIN}/api/s/${n}?format=json`))).json()) as { gen: string };
@@ -131,14 +132,14 @@ describe("PNG requests on Cloudflare", () => {
 
 describe("the 503 notice", () => {
   it("answers looks that are not listed, without making the SVG", async () => {
-    const { deps, get } = setup();
+    const { deps, site: madeSvg, get } = setup();
     for (const path of ["/api/render?g=nebula&w=1200&h=630", "/api/render?g=nope", "/api/render?g=toString"]) await expectNotice(await get(path), path);
-    expect(deps.site).not.toHaveBeenCalled();
+    expect(madeSvg).not.toHaveBeenCalled();
   });
 
   it("answers what Pigment turns down (too big, Hindi text), and errors from the site", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { deps, get } = setup();
+    const { deps, site: madeSvg, get } = setup();
     const x = Buffer.from(JSON.stringify({ title: "नमस्ते" })).toString("base64url");
     for (const [path, why] of [
       ["/api/render?g=truchet&w=6144&h=3456", "svg budget"],
@@ -159,7 +160,7 @@ describe("the 503 notice", () => {
   ])("answers when one strip %s", async (_, bad) => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     let n = 0;
-    const { deps, get } = setup({ strip: (r) => (++n === 2 ? bad() : renderStrip(api, r)) });
+    const { deps, site: madeSvg, get } = setup({ strip: (r) => (++n === 2 ? bad() : renderStrip(api, r)) });
     const path = "/api/render?g=blueprint&w=1200&h=630";
     await expectNotice(await get(path), path);
     expect(n).toBeGreaterThan(1);
@@ -167,21 +168,21 @@ describe("the 503 notice", () => {
   });
 
   it("answers when Pigment did not load", async () => {
-    const { deps, get } = setup({ api: undefined });
+    const { deps, site: madeSvg, get } = setup({ api: undefined });
     await expectNotice(await get("/api/render?g=blueprint"), "/api/render?g=blueprint");
-    expect(deps.site).not.toHaveBeenCalled();
+    expect(madeSvg).not.toHaveBeenCalled();
   });
 });
 
 describe("PNG_ORIGIN", () => {
   it("takes every PNG request, and its Vercel headers are dropped", async () => {
     const upstream = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("png", { headers: { "x-vercel-id": "1", server: "Vercel", "Content-Type": "image/png" } }));
-    const { deps, get } = setup();
+    const { deps, site: madeSvg, get } = setup();
     const res = (await get("/api/render?g=blueprint&w=10", { headers: { accept: "image/png" } }, { PNG_ORIGIN: "https://png.test" }))!;
     expect(String(upstream.mock.calls[0]![0])).toBe("https://png.test/api/render?g=blueprint&w=10");
     expect(upstream.mock.calls[0]![1]).toEqual({ method: "GET", headers: { accept: "image/png" } });
     expect(await res.text()).toBe("png");
     expect(res.headers.has("x-vercel-id") || res.headers.has("server")).toBe(false);
-    expect(deps.site).not.toHaveBeenCalled();
+    expect(madeSvg).not.toHaveBeenCalled();
   });
 });
