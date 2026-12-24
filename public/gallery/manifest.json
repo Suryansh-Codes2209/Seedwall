@@ -2248,5 +2248,65 @@
     "hasTextFree": true,
     "createdAt": "2026-11-22T13:55:26.586Z",
     "source": "samples"
+  },
+  {
+    "id": "open-wheel-night-session-1440p-notext",
+    "title": "Open Wheel · Night session",
+    "generator": "open-wheel",
+    "presetId": "night-session",
+    "params": {},
+    "device": "1440p",
+    "width": 2560,
+    "height": 1440,
+    "tags": [
+      "open-wheel",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/open-wheel-night-session-1440p-notext-preview.webp",
+    "downloadUrl": "/gallery/open-wheel-night-session-1440p-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:11:03.444Z",
+    "source": "samples"
+  },
+  {
+    "id": "open-wheel-wind-tunnel-iphone-notext",
+    "title": "Open Wheel · Wind tunnel",
+    "generator": "open-wheel",
+    "presetId": "wind-tunnel",
+    "params": {},
+    "device": "iphone",
+    "width": 1290,
+    "height": 2796,
+    "tags": [
+      "open-wheel",
+      "phone",
+      "sample"
+    ],
+    "previewUrl": "/gallery/open-wheel-wind-tunnel-iphone-notext-preview.webp",
+    "downloadUrl": "/gallery/open-wheel-wind-tunnel-iphone-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:11:03.780Z",
+    "source": "samples"
+  },
+  {
+    "id": "open-wheel-works-drawing-macbook14-notext",
+    "title": "Open Wheel · Works drawing (light)",
+    "generator": "open-wheel",
+    "presetId": "works-drawing",
+    "params": {},
+    "device": "macbook14",
+    "width": 3024,
+    "height": 1964,
+    "tags": [
+      "open-wheel",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/open-wheel-works-drawing-macbook14-notext-preview.webp",
+    "downloadUrl": "/gallery/open-wheel-works-drawing-macbook14-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:11:04.201Z",
+    "source": "samples"
   }
 ]
