@@ -1,4 +1,5 @@
 import medusa from "./medusa";
+import nightTrain from "./night-train";
 import papercut from "./papercut";
 import type { GeneratorGuide } from "./types";
 import ascent from "./ascent";
@@ -76,6 +77,7 @@ const GUIDES: Record<string, GeneratorGuide> = {
   "mesh-gradient": meshGradient,
   "minimal-type": minimalType,
   nebula,
+  "night-train": nightTrain,
   "op-art": opArt,
   "open-wheel": openWheel,
   padmanabha,
