@@ -2488,5 +2488,65 @@
     "hasTextFree": true,
     "createdAt": "2026-12-24T15:18:04.546Z",
     "source": "samples"
+  },
+  {
+    "id": "koi-two-old-friends-1440p-notext",
+    "title": "Koi · Two old friends",
+    "generator": "koi",
+    "presetId": "two-old-friends",
+    "params": {},
+    "device": "1440p",
+    "width": 2560,
+    "height": 1440,
+    "tags": [
+      "koi",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/koi-two-old-friends-1440p-notext-preview.webp",
+    "downloadUrl": "/gallery/koi-two-old-friends-1440p-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:18:13.163Z",
+    "source": "samples"
+  },
+  {
+    "id": "koi-temple-pond-iphone-notext",
+    "title": "Koi · Temple pond",
+    "generator": "koi",
+    "presetId": "temple-pond",
+    "params": {},
+    "device": "iphone",
+    "width": 1290,
+    "height": 2796,
+    "tags": [
+      "koi",
+      "phone",
+      "sample"
+    ],
+    "previewUrl": "/gallery/koi-temple-pond-iphone-notext-preview.webp",
+    "downloadUrl": "/gallery/koi-temple-pond-iphone-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:18:13.497Z",
+    "source": "samples"
+  },
+  {
+    "id": "koi-washi-macbook14-notext",
+    "title": "Koi · Washi (light)",
+    "generator": "koi",
+    "presetId": "washi",
+    "params": {},
+    "device": "macbook14",
+    "width": 3024,
+    "height": 1964,
+    "tags": [
+      "koi",
+      "desktop",
+      "sample"
+    ],
+    "previewUrl": "/gallery/koi-washi-macbook14-notext-preview.webp",
+    "downloadUrl": "/gallery/koi-washi-macbook14-notext.png",
+    "hasTextFree": true,
+    "createdAt": "2026-12-24T15:18:13.947Z",
+    "source": "samples"
   }
 ]

@@ -40,6 +40,7 @@ import { openWheel } from "./open-wheel";
 import { papercut } from "./papercut";
 import { medusa } from "./medusa";
 import { nightTrain } from "./night-train";
+import { koi } from "./koi";
 
 /** Erase a generator's param type for storage in the registry. */
 const reg = <P extends Params>(g: Generator<P>): AnyGenerator => g as unknown as AnyGenerator;
@@ -87,6 +88,7 @@ export const GENERATORS: readonly AnyGenerator[] = [
   reg(papercut),
   reg(medusa),
   reg(nightTrain),
+  reg(koi),
 ];
 
 export function getGenerator(id: string): AnyGenerator | undefined {

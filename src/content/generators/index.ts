@@ -1,3 +1,4 @@
+import koi from "./koi";
 import medusa from "./medusa";
 import nightTrain from "./night-train";
 import papercut from "./papercut";
@@ -71,6 +72,7 @@ const GUIDES: Record<string, GeneratorGuide> = {
   impasto,
   jyotirlinga,
   kintsugi,
+  koi,
   landscape,
   marble,
   medusa,
